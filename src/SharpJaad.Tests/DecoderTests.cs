@@ -37,6 +37,29 @@ namespace SharpJaad.Tests
         }
 
         [Fact]
+        public void FramesOfAPartOfABufferDecodeAsOfTheirOwnArrays()
+        {
+            // every frame of one buffer, each after a few bytes of others: the PCM of each that of its own array
+            var stream = TestStreams.Read(TestStreams.SamplePath);
+            var decoder = new Decoder(stream.DecoderSpecificInfo);
+            var buffer = new SampleBuffer();
+            var reference = new Decoder(stream.DecoderSpecificInfo);
+            var referenceBuffer = new SampleBuffer();
+            byte[] all = new byte[4096];
+            for (int i = 0; i < stream.Frames.Count; i++)
+            {
+                byte[] frame = stream.Frames[i];
+                int offset = 1 + i % 7;
+                all.AsSpan().Fill(0xA5);
+                Buffer.BlockCopy(frame, 0, all, offset, frame.Length);
+                decoder.DecodeFrame(all, offset, frame.Length, buffer);
+                reference.DecodeFrame(frame, referenceBuffer);
+                Assert.Equal(referenceBuffer.Data, buffer.Data);
+            }
+            Assert.Throws<ArgumentOutOfRangeException>(() => decoder.DecodeFrame(all, all.Length - 1, 2, buffer));
+        }
+
+        [Fact]
         public void BigEndianOutputIsTheByteSwappedLittleEndianOutput()
         {
             var stream = TestStreams.Read(TestStreams.SamplePath);

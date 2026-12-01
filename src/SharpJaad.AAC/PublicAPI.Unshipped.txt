@@ -1,0 +1,2 @@
+SharpJaad.AAC.Decoder.DecodeFrame(byte[] frame, int offset, int count, SharpJaad.AAC.SampleBuffer buffer) -> void
+SharpJaad.AAC.Syntax.BitStream.SetData(byte[] data, int offset, int count) -> void
