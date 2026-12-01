@@ -45,9 +45,18 @@ namespace SharpJaad.AAC.Syntax
 
         public void SetData(byte[] data)
         {
+            SetData(data, 0, data.Length);
+        }
+
+        /// <summary>The bytes of <paramref name="count"/> of <paramref name="data"/> from <paramref name="offset"/>, copied: of a part of a buffer, of no array of its own.</summary>
+        public void SetData(byte[] data, int offset, int count)
+        {
+            if (data == null) throw new ArgumentNullException(nameof(data));
+            if (offset < 0 || count < 0 || offset > data.Length - count) throw new ArgumentOutOfRangeException(nameof(count));
+
             Reset();
 
-            int size = data.Length;
+            int size = count;
 
             // reduce the buffer size to an integer number of words
             int shift = size % WORD_BYTES;
@@ -57,7 +66,7 @@ namespace SharpJaad.AAC.Syntax
 
             for (int i = 0; i < shift; ++i)
             {
-                byte c = data[i];
+                byte c = data[offset + i];
                 _cache <<= 8;
                 _cache |= 0xff & c;
             }
@@ -69,7 +78,7 @@ namespace SharpJaad.AAC.Syntax
                 _buffer = new byte[size];
 
             _length = size;
-            Buffer.BlockCopy(data, shift, _buffer, 0, size);
+            Buffer.BlockCopy(data, offset + shift, _buffer, 0, size);
         }
 
         public void ByteAlign()

@@ -100,6 +100,26 @@ namespace SharpJaad.AAC
         public void DecodeFrame(byte[] frame, SampleBuffer buffer)
         {
             if (frame != null) _input.SetData(frame);
+            DecodeToEnd(buffer);
+        }
+
+        /// <summary>
+        /// Decodes one frame of AAC data of a part of a buffer - of frames of a pooled buffer, of no array of each - and returns the raw PCM.
+        /// </summary>
+        /// <param name="frame">The buffer the AAC frame is of.</param>
+        /// <param name="offset">Where in it the frame starts.</param>
+        /// <param name="count">The frame's length.</param>
+        /// <param name="buffer">A buffer to hold the decoded PCM data.</param>
+        /// <exception cref="AACException">if decoding fails</exception>
+        public void DecodeFrame(byte[] frame, int offset, int count, SampleBuffer buffer)
+        {
+            _input.SetData(frame, offset, count);
+            DecodeToEnd(buffer);
+        }
+
+        // of a frame's end reached early, no exception: the samples of what there was
+        private void DecodeToEnd(SampleBuffer buffer)
+        {
             try
             {
                 Decode(buffer);
