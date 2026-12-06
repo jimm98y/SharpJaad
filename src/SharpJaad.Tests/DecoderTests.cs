@@ -50,7 +50,8 @@ namespace SharpJaad.Tests
             {
                 byte[] frame = stream.Frames[i];
                 int offset = 1 + i % 7;
-                all.AsSpan().Fill(0xA5);
+                for (int k = 0; k < all.Length; k++)
+                    all[k] = 0xA5;
                 Buffer.BlockCopy(frame, 0, all, offset, frame.Length);
                 decoder.DecodeFrame(all, offset, frame.Length, buffer);
                 reference.DecodeFrame(frame, referenceBuffer);
